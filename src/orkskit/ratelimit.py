@@ -14,7 +14,7 @@ __all__ = ["RateLimiter", "RateLimits"]
 @dataclass(frozen=True, slots=True)
 class RateLimits:
     per_client_per_minute: float = 30.0
-    per_client_burst: int = 10
+    per_client_burst: int = 20
     global_per_minute: float = 600.0
     global_burst: int = 100
     opaque_factor: float = 0.5

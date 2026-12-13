@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[caep]" ruff mypy pytest hypothesis
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[caep]" pytest pytest-cov hypothesis
+      - run: pytest --cov --cov-report=term-missing
+
+  core-without-extras:
+    # The key format, issuer and reporter must work with no third-party packages.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e . pytest hypothesis
+      - run: pytest -p no:cacheprovider -o addopts="" -q
+
+  interop:
+    # Runs the conformance suite against the upstream ORKS reference issuer,
+    # pinned to the spec commit this release implements.
+    runs-on: ubuntu-latest
+    env:
+      ORKS_UPSTREAM_SHA: e1258a4823c9f332dc4a4d6c9e5567a5f6abe1b4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: 6d6b68/ORKS
+          ref: ${{ env.ORKS_UPSTREAM_SHA }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Start the upstream reference issuer
+        run: |
+          PORT=8081 ORKS_QUARANTINE_DELAY_SECONDS=600 python3 upstream/poc/server.py &
+          for i in $(seq 30); do curl -fs http://127.0.0.1:8081/.well-known/api-key-config >/dev/null && break; sleep 1; done
+      - name: Conformance against upstream
+        run: orks conformance --local --base-url http://127.0.0.1:8081 --mint-path /demo/keys localhost
+      - name: Start the orkskit demo issuer
+        run: |
+          pip install uvicorn
+          orks serve-demo --port 8082 --delay 600 &
+          for i in $(seq 30); do curl -fs http://127.0.0.1:8082/.well-known/api-key-config >/dev/null && break; sleep 1; done
+      - name: Conformance against orkskit over real HTTP
+        run: orks conformance --local --base-url http://127.0.0.1:8082 --mint-path /demo/keys localhost
