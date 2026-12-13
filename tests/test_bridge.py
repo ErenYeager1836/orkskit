@@ -1,4 +1,4 @@
-"""Scanner bridge: gitleaks, TruffleHog, secret-scanner and plain text inputs."""
+"""Scanner bridge: gitleaks, TruffleHog, generic nested JSON and plain text inputs."""
 
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def test_trufflehog_json_lines() -> None:
     assert (f.key.key, f.file, f.line, f.commit) == (K2, "deploy.env", 3, "def456")
 
 
-def test_secret_scanner_report() -> None:
+def test_nested_report_with_findings_list() -> None:
     report = {
-        "scanner": "secret-scanner",
+        "scanner": "some-scanner",
         "findings": [
             {
                 "rule_id": "high-entropy",

@@ -12,5 +12,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Framework-free ASGI app for discovery, revoke, report and introspect.
 - CAEP `credential-change` SET builder with RS256 signing.
 - SSRF-hardened reporter with address pinning, endpoint origin binding and dry-run default.
-- Scanner bridge for gitleaks, TruffleHog, secret-scanner and plain text.
+- Scanner bridge for gitleaks, TruffleHog, generic JSON and plain text.
 - Conformance suite and `orks` CLI; CI interop job against the upstream reference issuer.

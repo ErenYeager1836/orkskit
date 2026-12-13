@@ -1,8 +1,10 @@
-"""Turn secret-scanner output into ORKS revocation requests.
+"""Turn secret scanner output into ORKS revocation requests.
 
 Works with the JSON output of gitleaks (``--report-format json``), TruffleHog
-(``--json``, one object per line), ErenYeager1836/secret-scanner (``--format
-json``) and anything else that emits JSON or plain text: every string in each
+(``--json``, one object per line) and anything else that emits the raw secret
+in JSON or plain text. Scanners that mask secrets in their reports, such as
+ErenYeager1836/secret-scanner, call :class:`~orkskit.reporter.Reporter`
+directly instead (``secret-scanner --revoke-orks``). Every string in each
 finding is searched for checksum-valid ORKS keys, so no scanner needs an ORKS
 rule for the bridge to work. File, line and commit are picked up from the
 usual field names when present, to build evidence links.

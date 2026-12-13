@@ -25,7 +25,7 @@ Leaked API keys stay live for months because finding a key is easy and getting i
 | `orkskit.asgi` | Framework-free ASGI app for discovery and the three public endpoints; mounts in FastAPI, Starlette or uvicorn | §4, §5, §7, §11.7 |
 | `orkskit.events` | CAEP `credential-change` Security Event Tokens, RS256-signed (`[caep]` extra) | §11.8 |
 | `orkskit.reporter` | SSRF-hardened client that discovers an issuer and requests quarantine | §4, §5 |
-| `orkskit.bridge` | Reads gitleaks, TruffleHog, secret-scanner or plain-text output and revokes what it finds | — |
+| `orkskit.bridge` | Reads gitleaks, TruffleHog or plain-text output and revokes what it finds | — |
 | `orkskit.conformance` | Black-box conformance suite for any issuer, tagged by section and MUST/SHOULD | all |
 
 ## Install
@@ -44,7 +44,7 @@ Pipe any scanner's report through the bridge. It is a dry run until you pass `--
 ```sh
 gitleaks detect --report-format json --report-path - | orks bridge
 trufflehog git file://. --json | orks bridge --evidence-base https://github.com/acme/app/blob/{commit}
-secret-scanner . --format json | orks bridge --yes --contact mailto:security@acme.example
+secret-scanner . --revoke-orks --yes    # entropyscan calls orkskit directly
 ```
 
 ```text
