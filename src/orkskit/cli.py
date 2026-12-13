@@ -257,7 +257,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument(
         "report",
         nargs="?",
-        help="report file (gitleaks/trufflehog/secret-scanner JSON, or text); default stdin",
+        help="report file (gitleaks or trufflehog JSON, or text); default stdin",
     )
     s.add_argument(
         "--evidence-base", help="e.g. https://github.com/org/repo/blob/{commit} for evidence links"
