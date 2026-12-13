@@ -25,7 +25,8 @@ def test_mint_and_check(capsys: pytest.CaptureFixture[str]) -> None:
     assert code == 0
     assert out.startswith("valid")
     assert keyformat.parse(key).secret not in out
-    code, out = run(capsys, "check", key[:-1] + "x")
+    corrupted = key[:-1] + ("x" if key[-1] != "x" else "y")
+    code, out = run(capsys, "check", corrupted)
     assert code == 1
 
 
