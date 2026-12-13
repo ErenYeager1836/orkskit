@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   analyze:
+    # Code scanning needs a public repository (or GitHub Advanced Security).
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
