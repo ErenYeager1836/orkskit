@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - Key format for ORKS Draft v0.2: mint, parse, find, CRC-32 check, `secret-token:` carriage, checked against the spec's test vectors.

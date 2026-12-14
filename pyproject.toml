@@ -28,6 +28,9 @@ caep = ["PyJWT[crypto]>=2.8"]
 orks = "orkskit.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/ErenYeager1836/orkskit"
+Source = "https://github.com/ErenYeager1836/orkskit"
+Changelog = "https://github.com/ErenYeager1836/orkskit/blob/main/CHANGELOG.md"
 Specification = "https://github.com/6d6b68/ORKS"
 
 [tool.hatch.version]
