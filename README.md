@@ -1,6 +1,8 @@
 # orkskit
 
 [![CI](https://github.com/ErenYeager1836/orkskit/actions/workflows/ci.yml/badge.svg)](https://github.com/ErenYeager1836/orkskit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/orkskit)](https://pypi.org/project/orkskit/)
+[![Downloads](https://img.shields.io/pypi/dm/orkskit)](https://pypistats.org/packages/orkskit)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 ![Dependencies](https://img.shields.io/badge/core%20dependencies-0-brightgreen)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -12,6 +14,8 @@ scanner finds key ──► checksum valid? ──► issuer from key ──► 
                                                                        │
       owner notified ◄── ACTIVE → QUARANTINED → REVOKED ◄── POST /orks/revoke {"key": …}
 ```
+
+![Demo: a real run, recorded from docs/demo/demo.sh](docs/demo.gif)
 
 Leaked API keys stay live for months because finding a key is easy and getting it revoked is not. Truffle Security found 88% of 64,024 leaked AWS keys still active when re-checked in 2026, and the CCS 2026 web-exposure study saw revocation follow only about 26% of notifications ([sources](#background)). ORKS fixes the routing problem: a key names its issuer, the issuer publishes a revocation endpoint at a well-known URL, and anyone holding the key can trigger a supervised shutdown.
 
@@ -35,7 +39,7 @@ pip install orkskit            # core, no dependencies
 pip install "orkskit[caep]"    # plus signed CAEP events (PyJWT + cryptography)
 ```
 
-Until the first PyPI release, install from source: `pip install git+https://github.com/ErenYeager1836/orkskit`.
+Python 3.10 or newer.
 
 ## For scanners: revoke what you find
 
